@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5eee5">
+  <title>Un pequeño universo nuestro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #f5eee5;
+      --paper: #fffaf3;
+      --ink: #3f2b31;
+      --muted: #806b6b;
+      --wine: #784b57;
+      --rose: #c77f7a;
+      --blush: #efd4c8;
+      --gold: #b29163;
+      --line: rgba(93, 63, 67, .16);
+      --serif: "Playfair Display", Georgia, serif;
+      --sans: "DM Sans", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+    body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    button { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--wine); outline-offset: 4px; }
+    .serif { font-family: var(--serif); }
+    .shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+    .eyebrow { margin: 0 0 17px; color: var(--wine); font-size: .68rem; font-weight: 700; letter-spacing: .2em; line-height: 1.5; text-transform: uppercase; }
+    .eyebrow .dot { display: inline-block; width: 5px; height: 5px; margin: 0 10px 2px 0; border-radius: 50%; background: var(--rose); }
+    .section-title { margin: 0; font: 500 clamp(2.5rem, 5vw, 4.5rem)/1.07 var(--serif); letter-spacing: -.04em; }
+    .section-title em { color: var(--wine); font-weight: 500; }
+    .section-intro { max-width: 460px; margin: 18px 0 0; color: var(--muted); font: 400 1rem/1.8 var(--sans); }
+    .quiet-button { display: inline-flex; align-items: center; gap: 11px; padding: 13px 0; border: 0; color: var(--wine); background: none; cursor: pointer; font-size: .82rem; font-weight: 700; }
+    .quiet-button svg { transition: transform .25s ease; }
+    .quiet-button:hover svg { transform: translateX(5px); }
+
+    /* Entrada: se siente como recibir una carta, no como entrar a una plantilla. */
+    .welcome {
+      position: relative; display: grid; min-height: 100svh; place-items: center; overflow: hidden; padding: 40px 24px 52px;
+      background: radial-gradient(ellipse at 50% 104%, #ead4c9 0, transparent 42%), linear-gradient(150deg, #f8f3eb, #f1e5db);
+      isolation: isolate;
+    }
+    .welcome[hidden] { display: none; }
+    .welcome::before, .welcome::after { content: ""; position: absolute; z-index: -1; width: min(55vw, 660px); aspect-ratio: 1; border: 1px solid rgba(120,75,87,.09); border-radius: 50%; }
+    .welcome::before { top: -43%; left: -23%; box-shadow: 0 0 0 42px rgba(120,75,87,.025), 0 0 0 85px rgba(120,75,87,.018); }
+    .welcome::after { right: -28%; bottom: -60%; width: min(70vw, 820px); }
+    .welcome-inner { width: min(100%, 680px); text-align: center; animation: arrival .9s both; }
+    .welcome .eyebrow { margin-bottom: 16px; }
+    .welcome h1 { margin: 0 auto 17px; font: 500 clamp(3.2rem, 9vw, 7.4rem)/.98 var(--serif); letter-spacing: -.065em; }
+    .welcome h1 span { display: block; color: var(--wine); font-style: italic; }
+    .welcome-lede { max-width: 420px; margin: 0 auto 30px; color: #79656a; font-size: .96rem; line-height: 1.75; }
+    .envelope-button { position: relative; display: block; width: clamp(210px, 38vw, 300px); aspect-ratio: 1.36; margin: 0 auto 29px; padding: 0; border: 0; background: transparent; cursor: pointer; filter: drop-shadow(0 24px 19px rgba(78,45,48,.15)); transition: transform .35s ease, filter .35s ease; }
+    .envelope-button:hover { transform: translateY(-7px) rotate(-1deg); filter: drop-shadow(0 32px 22px rgba(78,45,48,.19)); }
+    .envelope-back { position: absolute; inset: 0; border: 1px solid rgba(120,75,87,.12); border-radius: 5px; background: #e5c9bb; }
+    .envelope-letter { position: absolute; top: 8%; left: 11%; width: 78%; height: 75%; display: grid; place-items: center; border: 1px solid rgba(120,75,87,.1); background: #fffaf2; transition: transform .65s cubic-bezier(.2,.75,.25,1); }
+    .envelope-letter::before { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(178,145,99,.24); }
+    .envelope-letter span { position: relative; z-index: 1; color: var(--wine); font: italic 1.32rem var(--serif); }
+    .envelope-pocket { position: absolute; inset: 0; overflow: hidden; border-radius: 5px; }
+    .envelope-pocket::before, .envelope-pocket::after { content: ""; position: absolute; inset: 0; }
+    .envelope-pocket::before { background: linear-gradient(32deg, #d9b8ac 49.7%, transparent 50%), linear-gradient(-32deg, #e8cfc0 49.7%, transparent 50%); }
+    .envelope-pocket::after { background: linear-gradient(145deg, transparent 49.4%, #ebd5c8 50%), linear-gradient(215deg, transparent 49.4%, #f0ded2 50%); opacity: .95; }
+    .envelope-seal { position: absolute; z-index: 3; top: 52%; left: 50%; display: grid; width: 48px; aspect-ratio: 1; place-items: center; transform: translate(-50%,-50%); border: 1px solid rgba(255,247,236,.55); border-radius: 50%; color: #fff6ec; background: var(--wine); box-shadow: 0 3px 8px rgba(69,37,43,.16); font-size: 1.08rem; transition: transform .25s; }
+    .envelope-button:hover .envelope-seal { transform: translate(-50%,-50%) scale(1.08) rotate(-8deg); }
+    .welcome.opening .envelope-letter { transform: translateY(-35%) rotate(-2deg); }
+    .welcome.opening .envelope-seal { opacity: 0; transition: opacity .18s; }
+    .welcome.opening .envelope-button { transform: translateY(-5px) scale(1.03); }
+    .start-hint { display: inline-flex; align-items: center; gap: 9px; color: #846d6d; font-size: .73rem; letter-spacing: .08em; text-transform: uppercase; }
+    .start-hint svg { animation: nudge 1.8s ease-in-out infinite; }
+    .welcome-bottom { position: absolute; right: 24px; bottom: 17px; left: 24px; color: #a28e88; font-size: .65rem; letter-spacing: .14em; text-align: center; text-transform: uppercase; }
+
+    .experience { display: none; overflow: clip; animation: page-arrive .75s both; }
+    .experience.is-open { display: block; }
+    .topbar { position: sticky; z-index: 10; top: 0; height: 68px; border-bottom: 1px solid rgba(93,63,67,.09); background: rgba(245,238,229,.9); backdrop-filter: blur(16px); }
+    .topbar-inner { display: flex; height: 100%; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0; color: var(--wine); background: transparent; cursor: pointer; font: italic 1rem var(--serif); text-decoration: none; }
+    .brand-mark { display: grid; width: 28px; aspect-ratio: 1; place-items: center; border: 1px solid rgba(120,75,87,.28); border-radius: 50%; font-size: .75rem; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .music-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 13px; border: 1px solid var(--line); border-radius: 50px; color: var(--wine); background: transparent; cursor: pointer; font-size: .73rem; transition: background .2s; }
+    .music-toggle:hover, .music-toggle[aria-pressed="true"] { background: rgba(120,75,87,.07); }
+    .equalizer { display: flex; height: 13px; align-items: center; gap: 2px; }
+    .equalizer i { width: 2px; height: 4px; border-radius: 2px; background: var(--rose); }
+    .music-toggle[aria-pressed="true"] .equalizer i { animation: wave .7s ease-in-out infinite alternate; }
+    .music-toggle[aria-pressed="true"] .equalizer i:nth-child(2) { animation-delay: -.42s; }
+    .music-toggle[aria-pressed="true"] .equalizer i:nth-child(3) { animation-delay: -.2s; }
+    .chapter-progress { position: fixed; z-index: 11; top: 68px; right: 0; left: 0; height: 2px; background: rgba(120,75,87,.08); }
+    .chapter-progress span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--wine), var(--rose), var(--gold)); transition: width .35s ease; }
+
+    .opening-note { position: relative; display: grid; min-height: 570px; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 45px; padding-top: 94px; padding-bottom: 105px; }
+    .opening-copy { max-width: 590px; }
+    .opening-copy h2 { margin: 0 0 25px; font: 500 clamp(3.2rem, 7vw, 6.4rem)/.99 var(--serif); letter-spacing: -.055em; }
+    .opening-copy h2 em { color: var(--wine); font-weight: 500; }
+    .opening-copy p:not(.eyebrow) { max-width: 450px; margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.8; }
+    .opening-copy .quiet-button { margin-top: 24px; }
+    .photo-orbit { position: relative; width: min(100%, 370px); justify-self: end; }
+    .photo-orbit::before, .photo-orbit::after { content: ""; position: absolute; z-index: -1; border: 1px solid rgba(178,145,99,.35); border-radius: 50%; }
+    .photo-orbit::before { inset: -25px -16px 19px 21px; transform: rotate(-9deg); }
+    .photo-orbit::after { inset: 19px 21px -25px -16px; border-color: rgba(120,75,87,.17); transform: rotate(8deg); }
+    .photo-orbit figure { position: relative; margin: 0; padding: 12px 12px 48px; background: #fffaf2; box-shadow: 0 27px 45px rgba(83,53,55,.16); transform: rotate(2deg); }
+    .photo-orbit img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; filter: saturate(.76) sepia(.12); }
+    .photo-orbit figcaption { position: absolute; right: 10px; bottom: 12px; left: 10px; color: #795e5e; font: italic 1.08rem var(--serif); text-align: center; }
+    .orbit-star { position: absolute; z-index: 2; display: grid; width: 38px; aspect-ratio: 1; place-items: center; border: 1px solid rgba(255,250,242,.9); border-radius: 50%; color: #fff8ed; background: var(--wine); box-shadow: 0 5px 13px rgba(63,43,49,.18); }
+    .orbit-star.one { top: -24px; right: 28px; font-size: .75rem; }
+    .orbit-star.two { bottom: 22px; left: -22px; width: 29px; color: var(--wine); background: #f5e4d7; }
+
+    .chapter { position: relative; padding: 112px 0; }
+    .chapter:nth-of-type(even) { background: rgba(255,250,243,.55); }
+    .chapter-top { display: grid; grid-template-columns: 1fr .75fr; align-items: end; gap: 60px; margin-bottom: 55px; }
+    .chapter-index { display: flex; align-items: center; gap: 11px; margin-bottom: 19px; color: var(--gold); font-size: .68rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+    .chapter-index::before { content: ""; width: 23px; height: 1px; background: currentColor; }
+
+    /* Una línea de tiempo que el usuario completa con sus fechas y anécdotas. */
+    .timeline { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .timeline::before { content: ""; position: absolute; top: 25px; right: 9%; left: 9%; height: 1px; background: linear-gradient(90deg, transparent, rgba(120,75,87,.32), rgba(120,75,87,.32), transparent); }
+    .memory-card { position: relative; z-index: 1; display: flex; min-height: 300px; flex-direction: column; align-items: flex-start; padding: 12px 25px 18px; border: 1px solid var(--line); border-radius: 3px; color: var(--ink); background: rgba(255,250,243,.62); cursor: pointer; text-align: left; transition: transform .28s, box-shadow .28s, background .28s; }
+    .memory-card:hover { transform: translateY(-7px); background: var(--paper); box-shadow: 0 17px 34px rgba(73,48,51,.09); }
+    .memory-pin { position: absolute; top: 14px; left: 24px; display: grid; width: 23px; aspect-ratio: 1; place-items: center; border: 1px solid var(--rose); border-radius: 50%; color: var(--wine); background: var(--cream); font-size: .6rem; }
+    .memory-photo { display: block; width: 100%; height: 128px; margin: 0 0 13px; border-radius: 2px; object-fit: cover; object-position: center; }
+    .memory-date { margin: 0 0 14px; color: var(--rose); font-size: .66rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+    .memory-card-title { display: block; margin: 0 0 12px; font: 500 1.54rem/1.2 var(--serif); }
+    .memory-teaser { display: -webkit-box; overflow: hidden; margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.7; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+    .card-open { display: flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 20px; color: var(--wine); font-size: .72rem; font-weight: 700; }
+    .card-open svg { transition: transform .2s; }
+    .memory-card:hover .card-open svg { transform: translateX(4px); }
+
+    .sky-section { overflow: hidden; background: #382c37; color: #fff7ed; }
+    .sky-section .chapter-index { color: #d2ae8e; }
+    .sky-section .section-title em { color: #e8beb2; }
+    .sky-section .section-intro { color: rgba(255,247,237,.64); }
+    .sky-wrap { position: relative; display: grid; grid-template-columns: .85fr 1fr; align-items: center; gap: clamp(40px, 9vw, 115px); }
+    .constellation { position: relative; width: min(100%, 420px); aspect-ratio: 1; justify-self: center; border: 1px solid rgba(245,220,196,.14); border-radius: 50%; background: radial-gradient(circle at 50% 50%, rgba(231,194,164,.09), transparent 63%); }
+    .constellation::before, .constellation::after { content: ""; position: absolute; inset: 12%; border: 1px solid rgba(245,220,196,.11); border-radius: 50%; transform: rotate(-28deg) scaleY(.61); }
+    .constellation::after { inset: 17% 1%; transform: rotate(34deg) scaleY(.72); }
+    .star-center { position: absolute; top: 50%; left: 50%; display: grid; width: 16px; aspect-ratio: 1; place-items: center; transform: translate(-50%,-50%); border-radius: 50%; color: #f0cbb1; background: #f0cbb1; box-shadow: 0 0 22px 8px rgba(240,203,177,.33); }
+    .star-point { position: absolute; z-index: 2; width: 49px; aspect-ratio: 1; display: grid; place-items: center; border: 1px solid rgba(245,220,196,.43); border-radius: 50%; color: #f5dcc4; background: #473744; cursor: pointer; font-size: .95rem; box-shadow: 0 0 0 7px rgba(245,220,196,.035); transition: transform .25s, background .25s, box-shadow .25s; }
+    .star-point::after { content: attr(data-label); position: absolute; top: calc(100% + 10px); left: 50%; width: max-content; max-width: 140px; transform: translateX(-50%); color: rgba(255,247,237,.7); font-size: .66rem; letter-spacing: .04em; }
+    .star-point:hover, .star-point[aria-pressed="true"] { transform: scale(1.12); color: #392c38; background: #edcbb3; box-shadow: 0 0 0 9px rgba(237,203,179,.08), 0 0 20px rgba(237,203,179,.28); }
+    .star-point:nth-of-type(1) { top: 13%; left: 49%; }
+    .star-point:nth-of-type(2) { top: 42%; right: 11%; }
+    .star-point:nth-of-type(3) { right: 24%; bottom: 15%; }
+    .star-point:nth-of-type(4) { bottom: 24%; left: 17%; }
+    .star-point:nth-of-type(5) { top: 23%; left: 15%; }
+    .star-point:nth-of-type(6) { top: 50%; left: 50%; width: 38px; transform: translate(-50%,-50%); }
+    .star-point:nth-of-type(6):hover, .star-point:nth-of-type(6)[aria-pressed="true"] { transform: translate(-50%,-50%) scale(1.12); }
+    .sky-note { min-height: 280px; display: flex; flex-direction: column; justify-content: center; padding: 35px 36px; border: 1px solid rgba(245,220,196,.16); background: rgba(255,255,255,.035); }
+    .sky-note .note-label { margin: 0 0 17px; color: #d7b596; font-size: .66rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+    .sky-note h3 { margin: 0 0 14px; color: #fff7ed; font: 500 clamp(1.9rem, 3.2vw, 2.8rem)/1.1 var(--serif); }
+    .sky-note p { margin: 0; color: rgba(255,247,237,.67); font: 400 1rem/1.85 var(--serif); }
+    .sky-note .edit-hint { margin-top: 22px; color: rgba(255,247,237,.36); font: 500 .68rem/1.6 var(--sans); }
+
+    .small-things { display: grid; grid-template-columns: .78fr 1fr; gap: 85px; align-items: center; }
+    .little-list { display: grid; border-top: 1px solid var(--line); }
+    .little-item { display: grid; grid-template-columns: 43px 1fr 22px; gap: 16px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
+    .little-num { color: var(--rose); font: italic 1.1rem var(--serif); }
+    .little-item h3 { margin: 0 0 5px; font: 500 1.2rem var(--serif); }
+    .little-item p { margin: 0; color: var(--muted); font-size: .79rem; line-height: 1.65; }
+    .little-star { color: var(--gold); font-size: 1.1rem; }
+
+    .last-letter { position: relative; padding: 116px 0 125px; background: #ead8cc; }
+    .last-letter::before { content: ""; position: absolute; top: 0; right: 0; left: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(120,75,87,.25), transparent); }
+    .last-letter-head { max-width: 710px; margin: 0 auto 45px; text-align: center; }
+    .last-letter-head .section-title { font-size: clamp(2.6rem, 5.2vw, 4.6rem); }
+    .letter-card { position: relative; width: min(100%, 760px); margin: 0 auto; padding: clamp(36px, 7vw, 75px); border: 1px solid rgba(120,75,87,.16); background: repeating-linear-gradient(to bottom, transparent 0, transparent 39px, rgba(120,75,87,.09) 40px), #fffaf3; box-shadow: 0 27px 60px rgba(75,47,51,.13); }
+    .letter-card::before { content: ""; position: absolute; top: 0; bottom: 0; left: clamp(20px, 4vw, 42px); width: 1px; background: rgba(199,127,122,.35); }
+    .letter-card-inner { position: relative; z-index: 1; padding-left: clamp(18px, 3vw, 37px); }
+    .letter-card .letter-date { margin: 0 0 31px; color: var(--rose); font-size: .67rem; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
+    .letter-card h3 { margin: 0 0 22px; color: var(--wine); font: 500 clamp(1.8rem, 4vw, 2.8rem)/1.15 var(--serif); }
+    .letter-body { min-height: 190px; margin: 0; color: #59474a; font: 400 clamp(1.04rem, 2vw, 1.24rem)/2 var(--serif); white-space: pre-line; }
+    .letter-sign { margin: 30px 0 0; color: var(--wine); font: italic 1.45rem var(--serif); }
+    .letter-video-actions { display: flex; justify-content: center; margin: 24px auto 0; }
+    .video-open-button { display: inline-flex; min-height: 49px; align-items: center; justify-content: center; gap: 11px; padding: 0 22px; border: 1px solid var(--wine); border-radius: 2px; color: #fff8f1; background: var(--wine); cursor: pointer; font-size: .8rem; font-weight: 700; transition: transform .2s, background .2s; }
+    .video-open-button:hover { transform: translateY(-2px); background: #643d48; }
+    .video-open-button svg { width: 15px; height: 15px; }
+    .footer { padding: 26px 20px 32px; color: #927b78; background: var(--cream); font-size: .66rem; letter-spacing: .13em; text-align: center; text-transform: uppercase; }
+    .footer span { color: var(--rose); }
+
+    dialog { width: min(540px, calc(100% - 32px)); padding: 0; border: 1px solid rgba(120,75,87,.2); color: var(--ink); background: var(--paper); box-shadow: 0 30px 100px rgba(34,20,25,.3); }
+    dialog::backdrop { background: rgba(37,26,33,.62); backdrop-filter: blur(5px); }
+    #videoDialog { width: min(940px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; }
+    .video-dialog { position: relative; padding: clamp(28px, 5vw, 48px); }
+    .video-dialog .eyebrow { margin-bottom: 12px; }
+    .video-dialog h2 { margin: 0 0 22px; color: var(--wine); font: 500 clamp(1.8rem, 4vw, 2.7rem)/1.12 var(--serif); }
+    .letter-video { display: block; width: 100%; max-height: 65svh; border: 1px solid rgba(120,75,87,.16); background: #211b20; }
+    .memory-dialog { position: relative; padding: clamp(31px, 7vw, 55px); }
+    .dialog-close { position: absolute; top: 15px; right: 16px; display: grid; width: 34px; aspect-ratio: 1; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--wine); background: transparent; cursor: pointer; font-size: 1rem; }
+    .memory-dialog .eyebrow { margin-bottom: 15px; }
+    .memory-dialog h2 { margin: 0 0 20px; font: 500 clamp(2rem, 6vw, 3.1rem)/1.08 var(--serif); }
+    .memory-dialog p:not(.eyebrow) { margin: 0; color: var(--muted); font: 400 1.05rem/1.9 var(--serif); white-space: pre-line; }
+    .dialog-date { margin-top: 25px !important; color: var(--rose) !important; font: 700 .67rem/1.4 var(--sans) !important; letter-spacing: .14em; text-transform: uppercase; }
+
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.25,1); }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+    .timeline .reveal:nth-child(2) { transition-delay: .1s; }
+    .timeline .reveal:nth-child(3) { transition-delay: .2s; }
+    .sky-wrap .reveal:nth-child(2) { transition-delay: .12s; }
+    @keyframes arrival { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes page-arrive { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes nudge { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+    @keyframes wave { from { height: 3px; } to { height: 12px; } }
+
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 38px, 560px); }
+      .welcome { min-height: 100svh; padding: 35px 22px 65px; }
+      .welcome-inner { transform: translateY(-12px); }
+      .welcome h1 { font-size: clamp(3.6rem, 15vw, 6rem); }
+      .welcome-lede { max-width: 320px; font-size: .9rem; }
+      .envelope-button { width: min(70vw, 270px); margin-bottom: 25px; }
+      .envelope-letter span { font-size: 1.1rem; }
+      .envelope-seal { width: 42px; }
+      .topbar { height: 60px; }
+      .chapter-progress { top: 60px; }
+      .brand { font-size: .9rem; }
+      .music-toggle { width: 39px; min-height: 39px; justify-content: center; padding: 0; }
+      .music-toggle .music-label { display: none; }
+      .opening-note { min-height: auto; grid-template-columns: 1fr; gap: 47px; padding-top: 74px; padding-bottom: 76px; }
+      .opening-copy h2 { font-size: clamp(3.4rem, 13vw, 5rem); }
+      .opening-copy p:not(.eyebrow) { font-size: .92rem; }
+      .photo-orbit { width: min(80%, 310px); justify-self: center; margin: 0 auto; }
+      .chapter { padding: 77px 0; }
+      .chapter-top { grid-template-columns: 1fr; gap: 14px; margin-bottom: 34px; }
+      .chapter-top .section-intro { margin-top: 0; }
+      .section-title { font-size: clamp(2.65rem, 11vw, 4rem); }
+      .timeline { grid-template-columns: 1fr; gap: 13px; padding-left: 16px; }
+      .timeline::before { top: 20px; bottom: 20px; left: 3px; width: 1px; height: auto; background: linear-gradient(180deg, transparent, rgba(120,75,87,.32), rgba(120,75,87,.32), transparent); }
+      .memory-card { min-height: 300px; padding: 12px 20px 16px; }
+      .memory-pin { left: -25px; top: 17px; }
+      .memory-photo { height: 112px; }
+      .memory-card-title { font-size: 1.4rem; }
+      .sky-wrap { grid-template-columns: 1fr; gap: 37px; }
+      .constellation { width: min(84vw, 350px); }
+      .sky-note { min-height: 235px; padding: 28px 25px; }
+      .small-things { grid-template-columns: 1fr; gap: 33px; }
+      .little-item { grid-template-columns: 32px 1fr 16px; gap: 12px; padding: 18px 0; }
+      .last-letter { padding: 78px 0 84px; }
+      .last-letter-head { margin-bottom: 30px; }
+      .letter-card { padding: 35px 22px 35px; }
+      .letter-card::before { left: 16px; }
+      .letter-card-inner { padding-left: 15px; }
+      .letter-body { min-height: 225px; line-height: 1.85; }
+      .letter-card h3 { font-size: 2rem; }
+    }
+    /* La historia vive en una sola pantalla: cada capítulo entra como una página nueva. */
+    body.reading { height: 100svh; overflow: hidden; }
+    .experience { height: 100svh; min-height: 520px; overflow: hidden; flex-direction: column; }
+    .experience.is-open { display: flex; }
+    .topbar { z-index: 2; flex: 0 0 68px; }
+    .chapter-progress { position: relative; top: auto; flex: 0 0 2px; }
+    .story-stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+    .scene { position: absolute; inset: 0; display: none; overflow: hidden; align-items: center; justify-content: center; animation: sceneIn .48s cubic-bezier(.2,.7,.25,1) both; }
+    .scene.is-active { display: flex; }
+    .scene-intro.is-active { display: grid; }
+    .scene-intro { min-height: 0; height: 100%; padding-top: 24px; padding-bottom: 24px; }
+    .scene.chapter { min-height: 0; padding: 22px 0; }
+    .scene-letter { align-items: flex-start; overflow-y: auto; padding: 15px 0; }
+    .scene > .shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+    .scene .reveal { opacity: 1; transform: none; }
+    .scene .chapter-top { grid-template-columns: 1fr .75fr; align-items: end; gap: 40px; margin-bottom: 28px; }
+    .scene .chapter-index { margin-bottom: 11px; }
+    .scene .section-title { font-size: clamp(2rem, 4.2vw, 3.6rem); }
+    .scene .section-intro { margin-top: 0; font-size: .88rem; line-height: 1.65; }
+    .scene .timeline { gap: 15px; }
+    .scene .memory-card { min-height: 300px; padding: 12px 21px 18px; }
+    .scene .memory-card-title { font-size: 1.32rem; }
+    .scene.sky-section { background: #382c37; }
+    .scene .sky-wrap { grid-template-columns: .8fr 1fr; gap: clamp(28px, 7vw, 85px); }
+    .scene .constellation { width: min(100%, 330px); }
+    .scene .sky-note { min-height: 230px; padding: 28px; }
+    .scene .small-things { grid-template-columns: .8fr 1fr; gap: 65px; }
+    .scene .little-item { padding: 15px 0; }
+    .scene.scene-letter { background: #ead8cc; }
+    .scene .last-letter-head { margin: 0 auto 18px; }
+    .scene .last-letter-head .section-title { font-size: clamp(2rem, 4vw, 3rem); }
+    .scene .last-letter-head .chapter-index { margin-bottom: 8px; }
+    .scene .letter-card { padding: 26px 38px; }
+    .scene .letter-card-inner { padding-left: 27px; }
+    .scene .letter-date { margin-bottom: 13px; }
+    .scene .letter-card h3 { margin-bottom: 12px; font-size: 1.9rem; }
+    .scene .letter-body { min-height: 0; font-size: 1.04rem; line-height: 1.72; }
+    .scene .letter-sign { margin-top: 13px; font-size: 1.18rem; }
+    .step-nav { z-index: 2; display: grid; flex: 0 0 76px; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; padding: 0 clamp(18px, 4vw, 54px); border-top: 1px solid rgba(93,63,67,.1); background: rgba(255,250,243,.88); }
+    .step-button { display: inline-flex; min-height: 40px; align-items: center; gap: 9px; justify-self: start; padding: 0 13px; border: 1px solid rgba(120,75,87,.18); border-radius: 2px; color: var(--wine); background: transparent; cursor: pointer; font-size: .75rem; font-weight: 700; transition: background .2s, transform .2s, opacity .2s; }
+    .step-button:hover:not(:disabled) { transform: translateY(-1px); background: rgba(120,75,87,.07); }
+    .step-button:disabled { opacity: .32; cursor: default; }
+    .step-button.next { justify-self: end; border-color: var(--wine); color: #fff8f1; background: var(--wine); }
+    .step-button.next:hover:not(:disabled) { background: #643d48; }
+    .step-center { display: grid; justify-items: center; gap: 5px; color: #9a8580; font-size: .61rem; letter-spacing: .12em; }
+    .step-dots { display: flex; align-items: center; gap: 8px; }
+    .step-dot { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 9px; background: #c8b5ad; cursor: pointer; transition: width .25s, background .25s; }
+    .step-dot[aria-current="step"] { width: 22px; background: var(--wine); }
+    .step-dot:focus-visible { outline-offset: 3px; }
+    .footer { display: none; }
+    @keyframes sceneIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
+
+    @media (max-width: 760px) {
+      .experience { min-height: 500px; }
+      .welcome { padding: 22px 18px 58px; }
+      .welcome-inner { display: flex; flex-direction: column; align-items: center; transform: none; }
+      .welcome h1 { max-width: 11ch; margin-bottom: 12px; font-size: clamp(2.8rem, 10vw, 4.6rem); line-height: .96; }
+      .welcome-lede { max-width: 340px; margin-bottom: 18px; font-size: .86rem; line-height: 1.6; }
+      .envelope-button { width: min(62vw, 230px); margin-bottom: 18px; }
+      .start-hint { font-size: .67rem; }
+      .topbar { flex-basis: 60px; }
+      .story-stage { flex: 1 1 auto; }
+      .scene-intro { grid-template-columns: 1fr .78fr; gap: 18px; padding: 20px 0; }
+      .scene-intro .opening-copy h2 { font-size: clamp(2.45rem, 8.7vw, 4rem); }
+      .scene-intro .opening-copy p:not(.eyebrow) { font-size: .83rem; line-height: 1.65; }
+      .scene-intro .opening-copy .eyebrow { font-size: .57rem; margin-bottom: 11px; }
+      .scene-intro .opening-copy .quiet-button { margin-top: 13px; font-size: .68rem; text-align: left; }
+      .scene-intro .photo-orbit { width: min(100%, 250px); }
+      .scene-intro .photo-orbit figure { padding: 8px 8px 36px; }
+      .scene-intro .photo-orbit figcaption { bottom: 8px; font-size: .85rem; }
+      .scene-intro .orbit-star.one { right: 10px; }
+      .scene.chapter { padding: 15px 0; }
+      .scene > .shell { width: min(100% - 38px, 620px); }
+      .scene .chapter-top { grid-template-columns: 1fr; gap: 8px; margin-bottom: 17px; }
+      .scene .chapter-index { margin-bottom: 8px; font-size: .58rem; }
+      .scene .section-title { font-size: clamp(1.9rem, 7.4vw, 2.8rem); }
+      .scene .chapter-top .section-intro { font-size: .75rem; line-height: 1.5; }
+      .scene .timeline { display: flex; gap: 12px; overflow-x: auto; padding: 6px 4px 13px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+      .scene .memory-card { flex: 0 0 min(78%, 275px); min-height: 290px; scroll-snap-align: start; padding: 12px 17px 16px; }
+      .scene .memory-photo { height: 108px; }
+      .scene .memory-card-title { font-size: 1.18rem; }
+      .scene .memory-teaser { font-size: .73rem; }
+      .scene .sky-wrap { grid-template-columns: 1fr; gap: 12px; }
+      .scene .constellation { width: min(35vh, 245px); }
+      .scene .star-point { width: 39px; font-size: .82rem; }
+      .scene .star-point:nth-of-type(6) { width: 34px; }
+      .scene .sky-note { min-height: 0; padding: 15px 18px; }
+      .scene .sky-note .note-label { margin-bottom: 7px; font-size: .57rem; }
+      .scene .sky-note h3 { margin-bottom: 7px; font-size: 1.42rem; }
+      .scene .sky-note p { font-size: .81rem; line-height: 1.5; }
+      .scene .sky-note .edit-hint { display: none; }
+      .scene .small-things { grid-template-columns: 1fr; gap: 16px; }
+      .scene .small-things .section-intro { margin-top: 8px; }
+      .scene .little-item { grid-template-columns: 29px 1fr 15px; gap: 9px; padding: 12px 0; }
+      .scene .little-item h3 { margin-bottom: 3px; font-size: 1rem; }
+      .scene .little-item p { font-size: .72rem; line-height: 1.45; }
+      .scene .last-letter-head { margin-bottom: 12px; }
+      .scene .last-letter-head .section-title { font-size: clamp(1.9rem, 7vw, 2.65rem); }
+      .scene .letter-card { padding: 20px 15px 19px; }
+      .scene .letter-card::before { left: 12px; }
+      .scene .letter-card-inner { padding-left: 13px; }
+      .scene .letter-date { margin-bottom: 8px; font-size: .58rem; }
+      .scene .letter-card h3 { margin-bottom: 8px; font-size: 1.55rem; }
+      .scene .letter-body { font-size: .9rem; line-height: 1.52; }
+      .scene .letter-sign { margin-top: 8px; font-size: 1rem; }
+      .letter-video-actions { margin-top: 16px; }
+      .video-open-button { min-height: 45px; padding: 0 18px; font-size: .75rem; }
+      .step-nav { flex-basis: 66px; grid-template-columns: auto 1fr auto; gap: 7px; padding: 0 12px; }
+      .step-button { min-height: 37px; gap: 5px; padding: 0 9px; font-size: .68rem; }
+      .step-button .step-button-label { display: none; }
+      .step-button.next .step-button-label { display: inline; }
+      .step-dots { gap: 6px; }
+      .step-dot { width: 6px; height: 6px; }
+      .step-dot[aria-current="step"] { width: 17px; }
+      .step-center { font-size: .56rem; }
+    }
+    @media (max-height: 650px) and (min-width: 761px) {
+      .topbar { flex-basis: 54px; }
+      .experience { min-height: 450px; }
+      .scene-intro .opening-copy h2 { font-size: 3.7rem; }
+      .scene .chapter-top { margin-bottom: 13px; }
+      .scene .memory-card { min-height: 190px; }
+      .scene .constellation { width: 235px; }
+      .scene .sky-note { min-height: 180px; }
+      .step-nav { flex-basis: 61px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <audio id="song" autoplay loop preload="auto"><source src="cancion.mp3" type="audio/mpeg"></audio>
+
+  <section class="welcome" id="welcome" aria-labelledby="welcomeTitle">
+    <div class="welcome-inner">
+      <p class="eyebrow"><span class="dot"></span> Hecho para ti mi amor, la persona mas especial de mi vida <3</p>
+      <h1 id="welcomeTitle">Un pequeño <span>universo nuestro.</span></h1>
+      <p class="welcome-lede">No es solo una carta. Es un paseo por algunas partes de nuestra historia, para recordar bonitos momentos que pasamos juntos.</p>
+      <button class="envelope-button" id="begin" type="button" aria-label="Abrir la carta y comenzar el recorrido">
+        <span class="envelope-back"></span><span class="envelope-letter"><span>para ti, con amor</span></span><span class="envelope-pocket"></span><span class="envelope-seal" aria-hidden="true">♡</span>
+      </button>
+      <span class="start-hint">Toca el sello para empezar <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v11m-4-4 4 4 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </div>
+    <div class="welcome-bottom">Una historia que seguimos escribiendo · <span id="year"></span></div>
+  </section>
+
+  <main class="experience" id="experience" tabindex="-1">
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <button class="brand" id="homeStep" type="button" aria-label="Volver a la primera página"><span class="brand-mark">✳</span> nuestro pequeño universo</button>
+        <div class="top-actions">
+          <button class="music-toggle" id="musicToggle" type="button" aria-label="Reproducir música" aria-pressed="false"><span class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span><span class="music-label" id="musicLabel">Poner nuestra canción</span></button>
+        </div>
+      </div>
+    </header>
+    <div class="chapter-progress" aria-hidden="true"><span id="readingProgress"></span></div>
+
+    <div class="story-stage" id="storyStage" aria-live="polite">
+      <section class="opening-note shell scene scene-intro is-active" id="top" data-step="0" aria-label="Nuestra historia">
+        <div class="opening-copy">
+          <p class="eyebrow"><span class="dot"></span> Un recorrido por lo nuestro</p>
+          <h2>A veces hay<br>que recordar <em>el amor que nos matiene juntos.</em></h2>
+          <p>Esta está hecha de instantes enormes y de detalles pequeñitos. De lo que nos hizo reír, de lo que nos enseñó a cuidarnos, y de todo eso que solo nosotros sabemos.</p>
+          <button class="quiet-button" id="openingNext" type="button">Seguir el hilo de nuestra historia <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="photo-orbit">
+          <span class="orbit-star one" aria-hidden="true">✧</span><span class="orbit-star two" aria-hidden="true">♡</span>
+          <figure><img src="Foto.jpg" alt="Una foto de nosotros" fetchpriority="high"><figcaption>El dia mas feliz de mi vida.</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="chapter scene scene-moments" id="momentos" data-step="1" aria-label="Nuestra línea del tiempo">
+        <div class="shell">
+          <div class="chapter-top">
+            <div><p class="chapter-index">01 · Nuestra línea del tiempo</p><h2 class="section-title">Pequeños <em>instantes,</em><br>grandes recuerdos.</h2></div>
+            <p class="section-intro">Hay recuerdos que merecen quedarse un ratito más. Toca cada momento para abrir su pequeña cápsula.</p>
+          </div>
+          <div class="timeline" id="timeline" aria-label="Recuerdos de nuestra historia"></div>
+        </div>
+      </section>
+
+      <section class="chapter sky-section scene scene-sky" id="constelacion" data-step="2" aria-label="Un cielo lleno de recuerdos">
+        <div class="shell">
+          <div class="chapter-top">
+            <div><p class="chapter-index">02 · Lo que nos une</p><h2 class="section-title">Un cielo lleno<br>de <em>nosotros.</em></h2></div>
+            <p class="section-intro">No todo lo importante hace ruido. A veces está en las cosas simples, en los días difíciles que atravesamos, y en cómo volvemos a encontrarnos.</p>
+          </div>
+          <div class="sky-wrap">
+            <div class="constellation" id="constellation" aria-label="Elige una estrella para descubrir un recuerdo">
+              <span class="star-center" aria-hidden="true"></span>
+            </div>
+            <article class="sky-note" id="skyNote" aria-live="polite" aria-atomic="true">
+              <p class="note-label" id="skyLabel">Una constelación de recuerdos</p>
+              <h3 id="skyTitle">Elige una estrella</h3>
+              <p id="skyText">Cada una guarda un pedacito diferente de la historia. Toca una para descubrirlo.</p>
+              <p class="edit-hint">Las estrellas, sus títulos y sus textos se personalizan en el bloque «RECUERDOS» del código.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter scene scene-details" id="detalles" data-step="3" aria-label="Las cosas pequeñas">
+        <div class="shell small-things">
+          <div>
+            <p class="chapter-index">03 · Las cosas pequeñas</p>
+            <h2 class="section-title">Lo cotidiano<br>también es <em>amor.</em></h2>
+            <p class="section-intro">Esos gestos mínimos que quizá pasan desapercibidos para el resto, pero que para mí tienen un lugar enorme.</p>
+          </div>
+          <div class="little-list" id="littleList" aria-label="Pequeños detalles que amo"></div>
+        </div>
+      </section>
+
+      <section class="last-letter scene scene-letter" id="carta" data-step="4" aria-label="La última página">
+        <div class="shell">
+          <div class="last-letter-head">
+            <p class="chapter-index" style="justify-content:center">04 · La última página</p>
+            <h2 class="section-title">Y ahora, <em>mis palabras.</em></h2>
+          </div>
+          <article class="letter-card">
+            <div class="letter-card-inner">
+              <p class="letter-date" id="letterDate">Para ti · en nuestro día especial</p>
+              <h3 id="letterGreeting">Mi amor,</h3>
+              <p class="letter-body" id="letterBody"></p>
+              <p class="letter-sign" id="letterSign">Con todo mi amor,</p>
+            </div>
+          </article>
+          <div class="letter-video-actions">
+            <button class="video-open-button" id="openVideo" type="button" aria-haspopup="dialog" aria-controls="videoDialog">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 3.5v9l7-4.5-7-4.5Z" fill="currentColor"/></svg>
+              Tengo algo mas que decirte...
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <nav class="step-nav" aria-label="Pasos de la carta">
+      <button class="step-button previous" id="previousStep" type="button" aria-label="Paso anterior"><span aria-hidden="true">←</span><span class="step-button-label">Anterior</span></button>
+      <div class="step-center"><div class="step-dots" id="stepDots" aria-label="Ir a un paso"></div><span id="stepCounter">01 / 05</span></div>
+      <button class="step-button next" id="nextStep" type="button"><span class="step-button-label">Siguiente</span><span aria-hidden="true">→</span></button>
+    </nav>
+  </main>
+
+  <dialog id="memoryDialog" aria-labelledby="dialogTitle">
+    <div class="memory-dialog">
+      <button class="dialog-close" id="dialogClose" type="button" aria-label="Cerrar recuerdo">×</button>
+      <p class="eyebrow"><span class="dot"></span> Una cápsula del tiempo</p>
+      <h2 id="dialogTitle"></h2>
+      <p id="dialogText"></p>
+      <p class="dialog-date" id="dialogDate"></p>
+    </div>
+  </dialog>
+
+  <dialog id="videoDialog" aria-labelledby="videoDialogTitle">
+    <div class="video-dialog">
+      <button class="dialog-close" id="videoDialogClose" type="button" aria-label="Cerrar video">×</button>
+      <p class="eyebrow"><span class="dot"></span> Un recuerdo para volver a ver</p>
+      <h2 id="videoDialogTitle">Un video para ti mi papita</h2>
+      <video class="letter-video" id="letterVideo" controls playsinline preload="metadata">
+        <source src="video-carta.mp4" type="video/mp4">
+        Tu navegador no puede reproducir este video.
+      </video>
+    </div>
+  </dialog>
+
+  <script>
+    /*
+      PERSONALIZA SOLO ESTE BLOQUE: conserva la estructura, cambia los corchetes por tus recuerdos.
+      No tienes que escribir la carta ahora; los espacios están listos para tus propias palabras.
+    */
+    const RECUERDOS = {
+      lineaDelTiempo: [
+        { fecha: "28 de marzo 2026", titulo: "El día que empezó algo bonito", adelanto: "Mi dia mas feliz y nervioso de mi vida, nunca me habia imagiando haber hecho tantas cosas y detalles especiales para una sola persona", texto: "Ese día fue el comienzo de algo maravilloso. No podía creer lo mucho que me importaba y lo feliz que me sentía por primera vez en mi vida me senti tan amado, recuerdo que ese dia viaje tan feliz a la finca con una sonrisa que no me cabia en la cara recuerdo ese momento especial como lo mas importante en mi vida, tanto asi que lo marque en mi piel como mi primer tatuaje y mi primmer amor.", foto: "recuerdo-1.jpeg" },
+        { fecha: "2 de agosto 2026", titulo: "El dia mas dificil de mi vida", adelanto: "La despedida mas dolorosa de mi vida", texto: "Recuerdo ese dia como uno de los mas dolorosos de mi vida, no podía creer que nos teníamos que ir, me sentía tan solo sin ti a mi lado, recuerdo que cuando me monte en ese bus senti que algo se rompia en mi, despedirme del amor de mi vida dejar de sentir sus besos y sus caricias fue algo tan doloroso que no pude ocultar, recuedo que llore dias enteros recordandote y extrañando tus caricias.", foto: "recuerdo-2.jpeg" },
+        { fecha: "6 de agosto 2026", titulo: "El momento donde me senti un padre", adelanto: "No imagine que un perrito iba a significar tanto como Anny", texto: "El dia que tomamos la decision de adoptar a Canelita fue como sentirme como un padre, senti como si tuvieramos una familia, aunque no estuve presente ni fisica ni enoconomicamente, me pone muy feliz cuando la veo correr y saltar verla tan grande y sana apesar de todo lo malo que paso ella.", foto: "recuerdo-3.jpeg" }
+      ],
+      estrellas: [
+        { icono: "✧", etiqueta: "Días luminosos", titulo: "Nuestro primer mes juntos", texto: "recuerdo que fue la primera vez que nos dimos regalos para celebrar nuestor mes juntos, recuerdo que fuimos a Don Gelato del parque de la vida, recuerdo ese dia como uno de los mas felices y tambien por que la app del banco no me queria funcionar jajaj, y que pasamos esperando hasta que cerraran el local." },
+        { icono: "✦", etiqueta: "Lo que superamos", titulo: "Nuestro primer problema juntos", texto: "Recuerdo los primeros meses que discutiamos por todas nuestras indiferencias y que no hablabamos hasta que alguno de los dos le pidiera disculpas al otro, erasmos unas personas muy orgullosas pero con el tiempo fuimos solucionando." },
+        { icono: "♡", etiqueta: "Pequeñas cosas", titulo: "La primera carta a mano", texto: "Recuerdo que el dia que cumplimos nuestro primer mes, me diste una carta que decias tantas cosas lindas que al dia de hoy todavia leo y me lleno de amor." },
+        { icono: "✧", etiqueta: "Un lugar nuestro", titulo: "Nuestro lugar favorito", texto: "Recuerdo cuando ibamos a versalles a comer perros de 10k que eran deliciosos y que no podiamos comer sin ver una pelicula de tiktok o sin ver Betty." },
+        { icono: "✦", etiqueta: "Algo que admiro", titulo: "Tu carisma", texto: "Eres una persona estupenda que cuento con la suerte de tenerte, eres increible, detallista, hermosa, y sobretodo una persona que sabe amar de verdad." },
+        { icono: "♡", etiqueta: "Lo que viene", titulo: "Pasar diciembre juntos", texto: "Se que no pude estar presente el 7 y 8 de velitas, pero vine para pasar navidad y año nuevo contigo y empezar el año enamorados como nunca antes, pasar por los mismos meses desagradablles pero esta vez fuertes y valientes como nunca antes." }
+      ],
+      detalles: [
+        { titulo: "Tus celos", texto: "me encanta cuando me miras con esos ojos y dices que tengo a otra jaja, me gusta buscarte y  decirte que te amo y nos demos un beso." },
+        { titulo: "Nuestro ritual", texto: "Me encanta que cuando vamos a comer siempre tenemos que ver una pelicula animada o la novela que nos estemos viendo y que estemos tan concentrados que no nos importa el alrededor." },
+        { titulo: "Nuestros apodos", texto: "Cuando no nos decimmos por nuestros apodos me siento como un niño chiquito mimado que se siente amado por una madre." }
+      ],
+      carta: {
+        fecha: "Para ti · Mi papoi",
+        saludo: "Mi amor,",
+        texto: `No sé muy bien cómo empezar a decirte todo lo que tengo en mi corazón, pero hay algo que sí tengo claro: hay momentos de nuestra historia que guardo como algunos de los recuerdos más bonitos de mi vida.
+
+A veces me pongo a pensar en cómo comenzó todo, en las vueltas que dio la vida para que termináramos juntos y en todas esas experiencias que, aunque parezcan pequeñas, significaron muchísimo para mí.
+
+Todavía recuerdo aquel 28 de marzo de 2026, cuando estábamos los dos en aquella casa campestre. Recuerdo lo nervioso que estaba, las ganas que tenía de que todo saliera bien y lo mucho que había preparado ese momento. Quizás no escogí las flores que más te gustaban, pero recuerdo perfectamente la felicidad que sentí cuando aceptaste ser mi novia.
+
+Ese día quería contarle a todo el mundo que tenía novia, que estaba enamorado y que era inmensamente feliz. Y no te imaginas cuánto me gusta volver a esas fotografías y recordar cómo me sentía.
+
+También recuerdo aquellos primeros días en los que por fin dejamos de tener que despedirnos por la distancia. Poder despertar sabiendo que estabas cerca, compartir contigo sin estar pensando en cuándo tendría que irme nuevamente y disfrutar de cosas tan sencillas como estar a tu lado. Fueron momentos que jamás pensé que llegarían a significar tanto para mí.
+
+Pero mientras recuerdo todo eso, también pienso en las cosas que he descuidado.
+
+Sé que durante estos últimos meses he dejado de tener muchos de esos detalles que antes hacían parte de nuestra relación. Me acostumbré a pensar que, si estábamos bien y nos queríamos, no hacía falta hacer mucho más. Y hoy entiendo que estaba equivocado.
+
+Sé que no basta con decirte que te amo. También debía demostrarte que te escucho, que presto atención a las pequeñas cosas que te hacen feliz y que me importa seguir conquistándote incluso después de haberte convertido en mi novia.
+
+Reconozco que tengo inseguridades, comportamientos y hábitos que necesito trabajar. También sé que algunas de mis reacciones y decisiones han podido lastimarte y hacerte sentir que nuestra relación no es un lugar tranquilo para ti. No quiero minimizar nada de eso ni justificarme.
+
+No puedo cambiar lo que ya pasó, ni pedirte que olvides cómo te has sentido. Lo que sí puedo hacer es reconocer mis errores y empezar a demostrar, con constancia y no solamente con palabras, que quiero ser una mejor persona y una mejor pareja.
+
+No quiero que volvamos a ser exactamente quienes éramos al principio, porque también hemos vivido cosas que nos han enseñado. Quiero que podamos construir momentos nuevos, aprender de lo que hemos hecho mal y volver a disfrutar de esas pequeñas cosas que alguna vez nos hicieron tan felices.
+
+Y si algo quisiera que supieras después de leer todo esto, es que sigo guardando con muchísimo cariño aquella felicidad que sentí cuando me dijiste que sí. No solamente por haber conseguido una novia, sino por haber encontrado a alguien con quien pude sentirme amado de una manera que nunca antes había experimentado.
+
+Gracias por aquellos momentos, por las risas, por los abrazos, por las experiencias y por cada recuerdo que hoy puedo mirar con una sonrisa.
+
+Te amo, y quiero aprender a demostrarte ese amor de muchas más maneras.
+
+Con todo mi amor.`,
+        firma: "Con todo mi amor,\n Tu papita <3"
+      }
+    };
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const welcome = $("#welcome");
+    const experience = $("#experience");
+    const song = $("#song");
+    const letterVideo = $("#letterVideo");
+    const dialog = $("#memoryDialog");
+    const videoDialog = $("#videoDialog");
+    let resumeMusicAfterVideo = false;
+
+    function updateMusicButton(isPlaying) {
+      const button = $("#musicToggle");
+      button.setAttribute("aria-pressed", String(isPlaying));
+      $("#musicLabel").textContent = isPlaying ? "Pausar canción" : "Poner nuestra canción";
+      button.setAttribute("aria-label", isPlaying ? "Pausar música" : "Reproducir música");
+    }
+
+    async function playMusic() {
+      try {
+        await song.play();
+        updateMusicButton(true);
+      } catch (error) {
+        updateMusicButton(false);
+        $("#musicLabel").textContent = error.name === "NotAllowedError"
+          ? "Toca para activar la música"
+          : "No se pudo reproducir";
+      }
+    }
+
+    function finishVideoPlayback() {
+      const shouldResumeMusic = resumeMusicAfterVideo;
+      resumeMusicAfterVideo = false;
+      $("#musicToggle").disabled = false;
+      if (shouldResumeMusic && document.body.classList.contains("reading")) void playMusic();
+    }
+
+    letterVideo.addEventListener("play", () => {
+      resumeMusicAfterVideo = !song.paused;
+      if (resumeMusicAfterVideo) {
+        song.pause();
+        updateMusicButton(false);
+      }
+      $("#musicToggle").disabled = true;
+    });
+    letterVideo.addEventListener("pause", finishVideoPlayback);
+    letterVideo.addEventListener("ended", finishVideoPlayback);
+
+    function makeTimeline() {
+      $("#timeline").innerHTML = RECUERDOS.lineaDelTiempo.map((memory, index) => `
+        <button class="memory-card reveal" type="button" data-memory="${index}" aria-label="Abrir recuerdo: ${escapeHTML(memory.titulo)}">
+          <span class="memory-pin" aria-hidden="true">✦</span>
+          <img class="memory-photo" src="${escapeHTML(memory.foto)}" alt="Foto del recuerdo: ${escapeHTML(memory.titulo)}" loading="lazy">
+          <span class="memory-date">${escapeHTML(memory.fecha)}</span>
+          <span class="memory-card-title">${escapeHTML(memory.titulo)}</span>
+          <span class="memory-teaser">${escapeHTML(memory.adelanto)}</span>
+          <span class="card-open">Abrir recuerdo <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>`).join("");
+      $("#timeline").querySelectorAll(".memory-card").forEach(card => card.addEventListener("click", () => openMemory(RECUERDOS.lineaDelTiempo[Number(card.dataset.memory)])));
+    }
+
+    function makeStars() {
+      const sky = $("#constellation");
+      RECUERDOS.estrellas.forEach((star, index) => {
+        const button = document.createElement("button");
+        button.className = "star-point";
+        button.type = "button";
+        button.dataset.label = star.etiqueta;
+        button.textContent = star.icono;
+        button.setAttribute("aria-label", `Descubrir: ${star.etiqueta}`);
+        button.setAttribute("aria-pressed", "false");
+        button.addEventListener("click", () => {
+          sky.querySelectorAll(".star-point").forEach(item => item.setAttribute("aria-pressed", "false"));
+          button.setAttribute("aria-pressed", "true");
+          $("#skyLabel").textContent = star.etiqueta;
+          $("#skyTitle").textContent = star.titulo;
+          $("#skyText").textContent = star.texto;
+        });
+        sky.append(button);
+      });
+    }
+
+    function makeDetails() {
+      $("#littleList").innerHTML = RECUERDOS.detalles.map((detail, index) => `
+        <article class="little-item reveal"><span class="little-num">0${index + 1}</span><div><h3>${escapeHTML(detail.titulo)}</h3><p>${escapeHTML(detail.texto)}</p></div><span class="little-star" aria-hidden="true">✧</span></article>`).join("");
+    }
+
+    function fillLetter() {
+      $("#letterDate").textContent = RECUERDOS.carta.fecha;
+      $("#letterGreeting").textContent = RECUERDOS.carta.saludo;
+      $("#letterBody").textContent = RECUERDOS.carta.texto;
+      $("#letterSign").textContent = RECUERDOS.carta.firma;
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+    }
+
+    function openMemory(memory) {
+      $("#dialogTitle").textContent = memory.titulo;
+      $("#dialogText").textContent = memory.texto;
+      $("#dialogDate").textContent = memory.fecha;
+      if (typeof dialog.showModal === "function") dialog.showModal();
+    }
+
+    const scenes = [...document.querySelectorAll(".scene")];
+    let currentStep = 0;
+
+    function buildStepDots() {
+      $("#stepDots").innerHTML = scenes.map((scene, index) => `
+        <button class="step-dot" type="button" data-step-target="${index}" aria-label="Ir al paso ${index + 1}: ${escapeHTML(scene.getAttribute("aria-label"))}"></button>`).join("");
+      $("#stepDots").querySelectorAll(".step-dot").forEach(dot => {
+        dot.addEventListener("click", () => goToStep(Number(dot.dataset.stepTarget)));
+      });
+    }
+
+    function goToStep(index) {
+      currentStep = Math.max(0, Math.min(scenes.length - 1, index));
+      scenes.forEach((scene, sceneIndex) => {
+        const isActive = sceneIndex === currentStep;
+        scene.classList.toggle("is-active", isActive);
+        scene.setAttribute("aria-hidden", String(!isActive));
+        scene.inert = !isActive;
+      });
+      $("#previousStep").disabled = currentStep === 0;
+      const next = $("#nextStep");
+      const isLast = currentStep === scenes.length - 1;
+      next.querySelector(".step-button-label").textContent = isLast ? "Volver a la portada" : "Siguiente";
+      next.setAttribute("aria-label", isLast ? "Volver a la portada" : "Siguiente paso");
+      next.lastElementChild.textContent = isLast ? "↻" : "→";
+      $("#stepCounter").textContent = `${String(currentStep + 1).padStart(2, "0")} / ${String(scenes.length).padStart(2, "0")}`;
+      $("#readingProgress").style.width = `${(currentStep / (scenes.length - 1)) * 100}%`;
+      $("#stepDots").querySelectorAll(".step-dot").forEach((dot, dotIndex) => {
+        if (dotIndex === currentStep) dot.setAttribute("aria-current", "step");
+        else dot.removeAttribute("aria-current");
+      });
+    }
+
+    function returnToCover() {
+      isEntering = false;
+      resumeMusicAfterVideo = false;
+      letterVideo.pause();
+      $("#musicToggle").disabled = false;
+      song.pause();
+      updateMusicButton(false);
+      experience.classList.remove("is-open");
+      document.body.classList.remove("reading");
+      welcome.hidden = false;
+      welcome.classList.remove("opening");
+      goToStep(0);
+      $("#begin").focus({ preventScroll: true });
+    }
+
+    let isEntering = false;
+    function enterExperience() {
+      if (isEntering) return;
+      isEntering = true;
+      void playMusic();
+      welcome.classList.add("opening");
+      welcome.hidden = true;
+      document.body.classList.add("reading");
+      experience.classList.add("is-open");
+      goToStep(0);
+      experience.focus({ preventScroll: true });
+    }
+    // Pointerup responde de inmediato al toque físico; click conserva teclado y lectores de pantalla.
+    $("#begin").addEventListener("pointerup", enterExperience);
+    $("#begin").addEventListener("click", enterExperience);
+    $("#openingNext").addEventListener("click", () => goToStep(1));
+    $("#previousStep").addEventListener("click", () => goToStep(currentStep - 1));
+    $("#nextStep").addEventListener("click", () => currentStep === scenes.length - 1 ? returnToCover() : goToStep(currentStep + 1));
+    $("#homeStep").addEventListener("click", () => goToStep(0));
+
+    $("#musicToggle").addEventListener("click", async event => {
+      if (song.paused) {
+        await playMusic();
+      } else {
+        song.pause();
+        updateMusicButton(false);
+      }
+    });
+
+    $("#dialogClose").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+    $("#openVideo").addEventListener("click", () => videoDialog.showModal());
+    $("#videoDialogClose").addEventListener("click", () => videoDialog.close());
+    videoDialog.addEventListener("click", event => { if (event.target === videoDialog) videoDialog.close(); });
+    videoDialog.addEventListener("close", () => letterVideo.pause());
+    let touchStartX = null;
+    $("#storyStage").addEventListener("touchstart", event => {
+      if (event.target.closest(".timeline, button, dialog")) { touchStartX = null; return; }
+      touchStartX = event.changedTouches[0].screenX;
+    }, { passive: true });
+    $("#storyStage").addEventListener("touchend", event => {
+      if (touchStartX === null) return;
+      const delta = event.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(delta) > 65) goToStep(currentStep + (delta < 0 ? 1 : -1));
+      touchStartX = null;
+    }, { passive: true });
+
+    document.addEventListener("keydown", event => {
+      if (!experience.classList.contains("is-open") || dialog.open) return;
+      if (event.key === "ArrowRight") goToStep(currentStep + 1);
+      if (event.key === "ArrowLeft") goToStep(currentStep - 1);
+    });
+
+    $("#year").textContent = new Date().getFullYear();
+    makeTimeline();
+    makeStars();
+    makeDetails();
+    fillLetter();
+    buildStepDots();
+    goToStep(0);
+    void playMusic();
+  </script>
+</body>
+</html>
